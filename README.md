@@ -7,6 +7,15 @@
 
 - mardi 08/09/26
 
+## Documentation
+
+- [Exemple de calcul et questions à trancher](docs/modele-donnees/relecture.md)
+- [Contrat mobile–serveur en préparation](docs/api/README.md)
+- [Essais OCR et démo locale](tests/ocr/DEMO.md)
+
+- [Modèle de données](docs/modele-donnees/README.md) : MCD, MLD et description des tables (issue #13).
+- [Dossier Drive partagé](https://drive.google.com/drive/folders/1tCN2hfpSFSQSYDfUMtxuPM6lWyUIT4P4) : cahier des charges, analyse et copie du modèle de données.
+
 ## Conventions Git
 
 - `main` contient les versions validées du projet.
