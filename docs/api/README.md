@@ -37,11 +37,19 @@ Exemple HTTP 409 pour le second envoi du comptage.
 {"error":{"code":"comptage_termine","message":"Ce comptage est déjà enregistré."}}
 ```
 
-## Décisions proposées pour la relecture
+## Règles à valider ensemble
 
 - Au début du comptage, le mobile lit aussi le stock de l’article. Il joint cette quantité au résultat dans theoretical_qty. Le serveur compare cette valeur à la somme des mouvements dans une transaction. En cas de différence, il renvoie 409 avec le code stock_modifie et demande un nouveau comptage. La quantité fournie par le mobile ne sert jamais à calculer l’ajustement.
-- Si une sortie dépasse le stock, afficher un avertissement. En attendant une décision sur la valorisation du stock négatif, proposer 409 avec le code stock_insuffisant et laisser le stock intact.
+- Si une sortie dépasse le stock, afficher un avertissement. Pour la première version, renvoyer 409 avec le code stock_insuffisant et laisser le stock intact.
 - Pour toute erreur HTTP, renvoyer un objet error avec code et message comme dans les deux exemples. Pour une lecture OCR échouée, le GET a bien abouti et renvoie le statut erreur du ticket.
 - Le champ stock est calculé. adjustment est la quantité du mouvement d’ajustement. Les champs photo et password restent des entrées de requête. La base conserve image_path et password_hash. Aucun hash ni chemin de fichier ne revient au mobile.
 
 [Diagramme UML de la lecture OCR](classes.md)
+
+## Vérification des exemples
+
+Lancer `php tests/contrat.php` depuis la racine. Le test lit les exemples JSON des deux pages et vérifie les identifiants, les signes et les quantités. Il ne fait aucune requête HTTP.
+
+Pour éviter une double sortie, envoyer un en-tête `Idempotency-Key` distinct par action. En cas de coupure, réutiliser la clé. Le serveur devra enregistrer la clé avec l’utilisateur et le résultat dans la transaction. Même clé et mêmes données donnent la réponse initiale. Si les données diffèrent, renvoyer 409 (`cle_reutilisee`). Cette protection reste à prévoir dans la base avant de programmer la route.
+
+Pour une sortie ou un comptage, verrouiller l’article avant de relire son stock. Exemple de test à deux téléphones : les deux voient 5,796 m² et demandent chacun un panneau. Une seule sortie doit réussir. Le second reçoit 409 (`stock_insuffisant`).

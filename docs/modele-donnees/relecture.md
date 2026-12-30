@@ -7,11 +7,11 @@ Support de relecture pour #17 et #18. Calcul sur papier à confronter à la futu
 3. Une sortie de 5,796 m² coûte 51,20 € au chantier. Il reste 23,184 m². Un achat ultérieur ne doit pas modifier ces 51,20 €.
 4. Si on ne retrouve que trois panneaux, on compte 17,388 m². Il faut ajuster de −5,796 m² et conserver la trace de la correction.
 
-## Points à trancher
+## Choix proposés pour la première version
 
-- Le coût moyen permet de retrouver les achats qui ont contribué au prix. Il ne permet pas de retrouver de quel lot venait physiquement le panneau. Le client demande-t-il cette précision ?
+- Le coût moyen permet de retrouver les achats qui ont contribué au prix. Il ne permet pas de retrouver de quel lot venait physiquement le panneau. Garder la trace comptable. Le suivi par lot nécessiterait un lien supplémentaire.
 - Une remise globale de 10 € sur un achat de 208 € change le coût. Proposition : répartir la remise au prorata des lignes HT et affecter l’écart d’arrondi à la dernière ligne. Contrôler que la somme vaut 198 €.
-- Si l’achat attend la validation et que le stock passe sous zéro, le prochain achat peut rétablir le coût moyen. Reste à décider quel coût imputer à la sortie si aucun prix n’est connu.
+- Un achat en attente ne fournit ni quantité disponible ni prix. Si la sortie dépasse le stock validé, la refuser (409). Le gérant vérifie l’achat puis l’ouvrier peut refaire la demande.
 - Deux achats différents le même jour chez le même fournisseur peuvent avoir le même total. L’empreinte déclenche une vérification par le gérant. Elle ne justifie pas de supprimer une photo.
 
 ## Contrôle des liens
@@ -24,3 +24,10 @@ Support de relecture pour #17 et #18. Calcul sur papier à confronter à la futu
 | Correction OCR | Le journal garde le champ avant et après correction. | Sans intervention humaine, laisser user_id vide. |
 
 Lancer `php tests/verification-modele.php` pour contrôler les calculs. Ce test ne vérifie pas les contraintes MySQL. Les cas du tableau restent à tester après création des tables.
+
+## Passage du téléphone aux tables
+
+- Le serveur lit le rôle dans `users` et le chantier dans `projects`. La quantité positive de la demande devient une sortie négative dans `stock_movements`.
+- Les valeurs du comptage vont dans `stock_counts`. Le serveur calcule l’écart à partir de ses mouvements et conserve le lien vers le comptage.
+- Un ticket suspect garde sa photo dans `tickets`. La comparaison avec l’original précède la validation. En cas de correction, garder la valeur initiale, la nouvelle et l’auteur dans `correction_log`.
+- Le modèle représente les calculs de cet exemple. La protection des sorties répétées décrite dans le [contrat](../api/README.md) nécessite encore un stockage des clés. À décider avec Nathan avant de modifier le MLD.
