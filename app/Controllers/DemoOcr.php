@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\LectureVision;
+use App\Libraries\TicketStructure;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class DemoOcr extends BaseController
@@ -25,11 +26,16 @@ class DemoOcr extends BaseController
             throw PageNotFoundException::forPageNotFound('Exemple OCR absent.');
         }
 
+        $vision = new LectureVision();
+        $reponse = file_get_contents($dir . $json . '.json');
+        $lignes = $vision->lignes($reponse);
+
         return view('demo_ocr', [
             'choix' => $choix,
             'exemples' => $exemples,
             'photo' => base64_encode(file_get_contents($dir . $image . '.png')),
-            'texte' => (new LectureVision())->texte(file_get_contents($dir . $json . '.json')),
+            'texte' => $vision->texte($reponse),
+            'ticket' => (new TicketStructure())->lire($lignes),
         ]);
     }
 }

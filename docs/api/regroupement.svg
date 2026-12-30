@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="404" viewBox="0 0 800 404">
+<title>GNS du regroupement des mots par ligne</title>
+<rect width="800" height="404" fill="white"/>
+<g fill="#eaf4f2" stroke="#15463f" stroke-width="2">
+<rect x="10" y="10" width="780" height="384"/>
+<path fill="white" d="M10 58H790V346H10Z"/>
+<path d="M38 104H790V300H38Z M38 104L414 190L790 104 M38 190H790 M414 190V250 M38 250H790"/>
+</g>
+<g font-family="sans-serif" font-size="17" fill="#133633" text-anchor="middle">
+<text x="400" y="40">Trier les mots par hauteur du centre. Créer une liste vide.</text>
+<text x="415" y="88">Pour chaque mot avec des coordonnées</text>
+<text x="414" y="130">Première ligne ou écart vertical</text><text x="414" y="152">supérieur à la tolérance ?</text>
+<text x="77" y="177">Oui</text><text x="750" y="177">Non</text>
+<text x="226" y="226">Créer une ligne à cette hauteur</text>
+<text x="599" y="226">Garder la ligne courante</text>
+<text x="414" y="280">Ajouter le mot dans la ligne courante</text>
+<text x="400" y="330">Pour chaque ligne, trier les mots de gauche à droite</text>
+<text x="400" y="376">Renvoyer les lignes, ou une liste vide si aucun mot n’a été lu</text>
+</g></svg>
