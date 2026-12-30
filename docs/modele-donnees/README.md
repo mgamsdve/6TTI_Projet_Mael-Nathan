@@ -8,6 +8,21 @@ Issue #13. Le schéma est dans `modele-donnees.drawio` (page **MCD** et page **M
 
 [Cas de relecture et calculs](relecture.md)
 
+## Comment lire les cardinalités du MCD
+
+On utilise la lecture classique de Merise. On part d’un seul élément du rectangle et on lit les chiffres du même côté. Le premier donne le minimum, le second le maximum. La lettre n veut dire « plusieurs possibles ».
+
+Pour « déposer », un utilisateur peut déposer zéro, un ou plusieurs tickets (0,n). Chaque ticket est déposé par un seul utilisateur (1,1).
+
+### Pourquoi deux traits entre TICKET et « doubler » ?
+
+Un même achat peut être photographié plusieurs fois. Les deux traits distinguent les rôles des tickets enregistrés.
+
+- En haut (0,n), le ticket original peut avoir zéro, un ou plusieurs doublons.
+- En bas (0,1), un ticket peut être le doublon d’un seul original au maximum.
+
+Si les tickets 43 et 44 sont deux nouvelles photos du ticket 42, les deux indiquent 42 dans le champ `duplicate_of`. Sur le ticket 42, ce champ reste vide. Aucun ticket ne se désigne lui-même.
+
 ## Choix du modèle
 
 - **Montants hors TVA.** L'atelier récupère la TVA : les coûts, les prix et la valeur du stock sont tous calculés HTVA. Le ticket garde quand même ses totaux TVA comprise pour vérifier les montants.
