@@ -31,3 +31,14 @@ Lancer `php tests/verification-modele.php` pour contrôler les calculs. Ce test 
 - Les valeurs du comptage vont dans `stock_counts`. Le serveur calcule l’écart à partir de ses mouvements et conserve le lien vers le comptage.
 - Un ticket suspect garde sa photo dans `tickets`. La comparaison avec l’original précède la validation. En cas de correction, garder la valeur initiale, la nouvelle et l’auteur dans `correction_log`.
 - Le modèle représente les calculs de cet exemple. La protection des sorties répétées décrite dans le [contrat](../api/README.md) nécessite encore un stockage des clés. À décider avec Nathan avant de modifier le MLD.
+
+## Comparaison avec le cahier des charges (#17)
+
+| Point vérifié | Écart ou risque | Proposition |
+|---|---|---|
+| Conversion du panneau (§ 3.2) | Le cahier parle d’une règle sur l’article. Un même article peut être acheté sous plusieurs formats. | Partir du libellé et du fournisseur dans `label_aliases`, retrouver l’article et son format dans `item_packagings`, puis conserver le facteur sur `ticket_lines`. Si le format est incertain, demander confirmation avant l’entrée. |
+| Sortie (§ 3.3) et coût du chantier (§ 3.5) | Recalculer une ancienne sortie au prix actuel changerait le coût du chantier. | Pour chaque sortie du chantier, multiplier la quantité prise par le coût enregistré sur le mouvement. Additionner avant d’arrondir au centime et comparer à `projects.quote_material_amount`. Exclure les ajustements. |
+| Droit de compter (§ 3.6 et page 5) | Le § 3.6 cite seulement le scan et la sortie pour l’ouvrier. L’écran mobile prévoit aussi le comptage. | Autoriser l’ouvrier à répondre aux comptages demandés, sans pouvoir modifier directement le stock. Confirmer ce choix à deux et clarifier la consigne avec la prof. |
+| Journal des corrections (§ 3.6) | Un mouvement seul ne montre pas les deux valeurs du comptage. Le champ auteur du journal peut être vide. | Pour un comptage manuel, enregistrer ensemble le comptage, l’ajustement éventuel et la correction. Exiger l’auteur connecté et la date. Réserver l’auteur vide aux corrections automatiques. |
+
+Exemple de contrôle du journal : pour le comptage 12, retrouver dans `stock_counts` la personne et la date, dans `stock_movements` un seul ajustement de −5,796 m² lié à ce comptage, et dans `correction_log` la référence au comptage 12 avec 23,184 avant et 17,388 après. La sortie du chantier reste à 51,20 €. Ce contrôle décrit les données attendues avant la création des tables.
