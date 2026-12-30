@@ -25,3 +25,14 @@ Lancer `php tests/ocr/structure.php`. Les valeurs de référence viennent du tic
 | 10 | Aucune ligne lisible sur la photo de l’écran. | Liste vide. La page demande une autre photo et laisse le total absent. |
 
 La lecture suppose une photo droite et les titres de colonnes du premier ticket. Un fournisseur avec une autre mise en page demande un nouvel essai. La page ne valide aucun achat.
+
+## Refaire le test sur une copie propre
+
+1. Dans une nouvelle copie de la branche à tester, lancer `composer install --no-dev`. Copier `.env.example` vers `.env` si ce fichier n’existe pas et vérifier la ligne `CI_ENVIRONMENT = development`.
+2. Lancer `php tests/ocr/verifier.php` puis `php tests/ocr/structure.php`. Les fichiers 07 et 10 sont fournis. Le deuxième test parcourt aussi les autres réponses du dossier si le corpus complet est présent.
+3. Lancer `php spark serve` et ouvrir [la démo](http://localhost:8080/demo/ocr). Changer de photo et comparer le tableau avec le texte brut. L’adresse `/demo/ocr?cas=inconnu` doit répondre 404.
+4. Sur petit écran, contrôler que chaque article garde sa quantité, son prix unitaire et son total. Pour le ticket plié, vérifier que les nombres repérés restent séparés du total retenu.
+
+Une variante du ticket net sert à déplacer les colonnes et à remplacer « Article » par « Désignation ». C’est un test sur les mots déjà reconnus. Il ne prouve pas qu’un nouveau fournisseur sera lu correctement. Deux lignes TTC entraînent une alerte et la case TTC reste vide.
+
+Sur les dix réponses locales, aucune ne donne un tableau complet fiable. Par exemple, la photo 02 présente des totaux concurrents et la 07 montre 49,90 € et 4990 €. La page permet de comparer ces valeurs à l’image. Pour la photo 10, elle propose de reprendre la photo.
