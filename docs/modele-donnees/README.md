@@ -8,6 +8,8 @@ Issue #13. Le schéma est dans `modele-donnees.drawio` (page **MCD** et page **M
 
 [Cas de relecture et calculs](relecture.md)
 
+[Complément proposé pour les sorties et les comptages](#sorties-et-comptages-à-valider-le-5-janvier)
+
 ## Comment lire les cardinalités du MCD
 
 On utilise la lecture classique de Merise. On part d’un seul élément du rectangle et on lit les chiffres du même côté. Le premier donne le minimum, le second le maximum. La lettre n veut dire « plusieurs possibles ».
@@ -96,3 +98,44 @@ Départ : l'article *MDF 18 mm* (unité `m2`) a un stock de 5,796 m² (un pannea
 | 8. Comptage | `stock_counts` : `theoretical_qty = 23,184`, `counted_qty = 17,388` (trois panneaux) → `stock_movements` : `ajustement`, −5,796 m² ; `correction_log` : 23,184 → 17,388 |
 
 Pour retrouver les achats qui ont contribué au coût moyen, sans identifier le panneau physique : `projects` → ses sorties dans `stock_movements` → `items` → les entrées de cet article avant la date de sortie (celles qui forment le coût moyen) → `ticket_lines` → `tickets.image_path`, la photo d'origine. Le coût du chantier se compare à `projects.quote_material_amount`.
+
+## Sorties et comptages à valider le 5 janvier
+
+### Qui a compté ?
+
+Le comptage 12 peut être créé le lundi pour le vendredi. On ne sait pas encore qui le fera. Le champ `counted_by` peut donc être vide au départ.
+
+| État | Règle |
+|---|---|
+| `a_faire` | L’auteur, la date de réalisation et la quantité comptée restent vides. |
+| `fait` | L’auteur connecté, la date de réalisation et les deux quantités sont obligatoires. Zéro est une quantité valable. |
+
+Le serveur remplit `counted_by` et `counted_at`. Rendre la colonne auteur obligatoire dès la création empêcherait de préparer les comptages à l’avance.
+
+### Une sortie envoyée deux fois
+
+Complément proposé aux schémas Draw.io. La table `output_requests` conserve les demandes de sortie acceptées. Elle ne contient pas les photos des tickets.
+
+```mermaid
+erDiagram
+    users ||--o{ output_requests : envoie
+    output_requests |o--|| stock_movements : produit
+    output_requests {
+        int user_id PK,FK
+        string request_key PK
+        json request_data
+        int movement_id FK,UK
+        json response_data
+    }
+```
+
+- Un utilisateur peut envoyer plusieurs demandes. Une demande appartient à un seul utilisateur.
+- Une demande acceptée correspond à une seule sortie. Un mouvement peut ne correspondre à aucune demande, par exemple une entrée ou un ajustement.
+- Le couple utilisateur et numéro de demande est unique. Deux ouvriers peuvent donc utiliser le même numéro sans mélanger leurs sorties.
+- On compare l’article, le chantier et la quantité après avoir mis les données au même format. On conserve la réponse initiale pour la renvoyer en cas de coupure.
+
+Exemple : l’ouvrier 7 envoie la demande 52 pour un panneau. Le serveur crée la sortie 31. Si la réponse se perd, la même demande renvoie la sortie 31. Une deuxième prise réelle demande un nouveau numéro.
+
+### Essai
+
+Avec PHP et l’extension PDO SQLite, lancer `php tests/sorties-comptages.php`. Ce test utilise une base temporaire et seulement les colonnes utiles aux deux règles. Il vérifie les envois successifs et l’annulation du mouvement si l’enregistrement de la demande échoue. Il reste à tester deux envois simultanés sur MySQL et les routes du serveur.

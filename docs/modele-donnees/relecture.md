@@ -30,7 +30,7 @@ Lancer `php tests/verification-modele.php` pour contrôler les calculs. Ce test 
 - Le serveur lit le rôle dans `users` et le chantier dans `projects`. La quantité positive de la demande devient une sortie négative dans `stock_movements`.
 - Les valeurs du comptage vont dans `stock_counts`. Le serveur calcule l’écart à partir de ses mouvements et conserve le lien vers le comptage.
 - Un ticket suspect garde sa photo dans `tickets`. La comparaison avec l’original précède la validation. En cas de correction, garder la valeur initiale, la nouvelle et l’auteur dans `correction_log`.
-- Le modèle représente les calculs de cet exemple. La protection des sorties répétées décrite dans le [contrat](../api/README.md) nécessite encore un stockage des clés. À décider avec Nathan avant de modifier le MLD.
+- Le modèle représente les calculs de cet exemple. La protection des sorties répétées décrite dans le [contrat](../api/README.md) nécessite encore un stockage des clés. Voir la [proposition de table et les règles de comptage](README.md#sorties-et-comptages-à-valider-le-5-janvier) avant de modifier les exports.
 
 ## Comparaison avec le cahier des charges (#17)
 

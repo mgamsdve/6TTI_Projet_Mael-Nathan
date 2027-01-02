@@ -6,7 +6,7 @@ Proposition pour #14, #19 et #21. Les exemples décrivent les données à échan
 
 Même domaine pour la PWA et CodeIgniter. Après connexion, le navigateur conserve la session dans un cookie sécurisé. Les écritures utilisent la protection CSRF de CodeIgniter. Le serveur déduit l’utilisateur et son rôle de la session. Il ne fait jamais confiance à un identifiant d’ouvrier envoyé par le téléphone.
 
-Les deux rôles, gérant et ouvrier, peuvent effectuer les opérations ci-dessous. La connexion est publique. Les montants et quantités décimales sont transmis en chaînes avec un point. Les dates suivent le format AAAA-MM-JJ. Seul l’envoi de photo utilise un formulaire multipart.
+Le gérant et l’ouvrier peuvent effectuer les opérations ci-dessous. Pour le comptage, la proposition est de limiter l’ouvrier aux demandes qui lui sont présentées. Ce droit reste à confirmer avec la prof. La connexion est publique. Les montants et quantités décimales sont transmis en chaînes avec un point. Les dates suivent le format AAAA-MM-JJ. Seul l’envoi de photo utilise un formulaire multipart.
 
 [Photo, suivi et doublons (#20)](tickets.md)
 
@@ -46,10 +46,14 @@ Exemple HTTP 409 pour le second envoi du comptage.
 
 [Diagramme UML de la lecture OCR](classes.md)
 
+## Auteur du comptage
+
+Pour le comptage 12, la demande en attente ne porte pas encore de nom. Quand le comptage passe à `fait`, le serveur utilise l’utilisateur de la session et l’heure du serveur. Il conserve les deux quantités, même si elles sont égales. Le téléphone ne choisit jamais l’auteur. Si la session a expiré, refuser la saisie sans changer le stock.
+
 ## Vérification des exemples
 
 Lancer `php tests/contrat.php` depuis la racine. Le test lit les exemples JSON des deux pages et vérifie les identifiants, les signes et les quantités. Il ne fait aucune requête HTTP.
 
-Pour éviter une double sortie, envoyer un en-tête `Idempotency-Key` distinct par action. En cas de coupure, réutiliser la clé. Le serveur devra enregistrer la clé avec l’utilisateur et le résultat dans la transaction. Même clé et mêmes données donnent la réponse initiale. Si les données diffèrent, renvoyer 409 (`cle_reutilisee`). Cette protection reste à prévoir dans la base avant de programmer la route.
+Pour éviter une double sortie, envoyer un en-tête `Idempotency-Key` distinct par action. En cas de coupure, réutiliser la clé. Le serveur devra enregistrer la clé avec l’utilisateur et le résultat dans la transaction. Même clé et mêmes données donnent la réponse initiale. Si les données diffèrent, renvoyer 409 (`cle_reutilisee`). La table proposée est [output_requests](../modele-donnees/README.md#sorties-et-comptages-à-valider-le-5-janvier). Vérifier la demande déjà enregistrée avant de tester à nouveau le stock. Sinon, après la sortie du dernier panneau, une nouvelle tentative pourrait annoncer à tort un stock insuffisant.
 
 Pour une sortie ou un comptage, verrouiller l’article avant de relire son stock. Exemple de test à deux téléphones : les deux voient 5,796 m² et demandent chacun un panneau. Une seule sortie doit réussir. Le second reçoit 409 (`stock_insuffisant`).
